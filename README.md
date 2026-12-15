@@ -2,7 +2,7 @@
 
 Hosted files for the gtlogic website (Webflow). Served through jsDelivr:
 
-`https://cdn.jsdelivr.net/gh/Aktoto7/gtlogic-assets@<tag>/<path>`
+`https://cdn.jsdelivr.net/gh/Aktoto7/gtlogic-assets@<commit>/<path>` (pin to a commit ID so a link never changes)
 
 ## interview/ — "The Interview", the playable GT office (Careers page)
 
@@ -20,7 +20,7 @@ Webflow embed (Careers page, between Open roles and Our perks):
 
 ```html
 <div class="p16"><div class="gtg" id="hero" aria-label="The Interview: meet the GT team in a playable 3D office"></div></div>
-<script src="https://cdn.jsdelivr.net/gh/Aktoto7/gtlogic-assets@v1.0.0/interview/loader.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/Aktoto7/gtlogic-assets@<commit>/interview/loader.js" defer></script>
 ```
 
-To update the game: replace the files, commit, push a new tag (e.g. `v1.0.1`) and change the tag in the Webflow embed. Tagged URLs never change, so visitors always get a matching set.
+To update the game: replace the files, commit and push, then put the new commit ID in the Webflow embed. Links pinned to a commit never change, so visitors always get a matching set of files. (A tag such as `@v1.1.0` works too, if you create one on GitHub.)
