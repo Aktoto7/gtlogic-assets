@@ -45,7 +45,16 @@
       if (started) return; started = true;
       (window.GTGame ? Promise.resolve() : script(BASE + 'gtgame.js')).then(function () {
         var G = window.GTGame;
-        return G.load([PACKS.room]).then(function () {
+        // GT people built from their GLB models; any that can't load in time keep the procedural character
+        var people = G.loadCharacter ? Promise.race([
+          Promise.all(['paola', 'teddy', 'maroun', 'khaled', 'joey', 'carla'].map(function (id) {
+            return G.loadCharacter(id, BASE + 'characters/' + id + '.glb').catch(function (e) {
+              if (window.console) console.error(id + ' GLB not used, procedural fallback:', e);
+            });
+          })),
+          new Promise(function (ok) { setTimeout(ok, 30000); })
+        ]) : Promise.resolve();
+        return Promise.all([G.load([PACKS.room]), people]).then(function () {
           (window.__GTG = window.__GTG || {})['assets/view.jpg'] = BASE + 'assets/view.jpg';
           var models = G.load(PACKS.models, true);
           if (!btn || !lbl) return;
