@@ -43,6 +43,8 @@
     var started = false;
     var boot = function () {
       if (started) return; started = true;
+      // office photos aren't hosted here yet; set window.__gtOfficePhotos = [{src, alt}] to show them
+      window.__gtOfficePhotos = window.__gtOfficePhotos || [];
       (window.GTGame ? Promise.resolve() : script(BASE + 'gtgame.js')).then(function () {
         var G = window.GTGame;
         // GT people built from their GLB models; any that can't load in time keep the procedural character
