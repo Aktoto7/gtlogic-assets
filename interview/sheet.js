@@ -18,6 +18,9 @@
     '.gt-sheet.gt-sheet .gtg .game-dock{bottom:calc(16px + env(safe-area-inset-bottom))}' +
     '.gt-sheet .entry-card,.gt-sheet .entry-poster,.gt-sheet-returned .entry-card,.gt-sheet-returned .entry-poster{animation:none!important}' +
     '.gt-sheet.gt-sheet .gtg .chat-open .character-nav,.gt-sheet.gt-sheet .gtg .chat-open .game-dock{display:none}' +
+    /* chat: a "Back to game" button instead of the x; its own row above the name on upright phones */
+    '.gt-sheet.gt-sheet .gtg #chat-close{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;height:44px;padding:0 16px 0 12px;border:1px solid rgba(219,235,255,.28);border-radius:999px;background:rgba(219,235,255,.06);color:#dbebff;font-size:14px;font-weight:500;line-height:1;letter-spacing:0;white-space:nowrap}' +
+    '@media(max-width:600px){.gt-sheet.gt-sheet .gtg .chat-header{flex-wrap:wrap;padding:12px 16px 14px;row-gap:12px}.gt-sheet.gt-sheet .gtg .chat-header>div:not(.portrait){flex:1;min-width:0}.gt-sheet.gt-sheet .gtg #chat-close{order:-1;margin:0 auto 0 0}.gt-sheet.gt-sheet .gtg .chat-header::after{content:"";order:-1;flex:1 0 40%}}' +
     /* upright tablet: chat is a panel along the bottom, team and buttons are centred */
     '@media(min-width:601px) and (max-width:1100px) and (min-height:501px){.gt-sheet.gt-sheet .gtg .chat{left:16px;right:16px;top:auto;bottom:calc(16px + env(safe-area-inset-bottom));transform:none;width:auto;max-width:none;height:min(600px,56%);max-height:none}.gt-sheet.gt-sheet .gtg .game-dock{left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom))}.gt-sheet.gt-sheet .gtg .character-nav{bottom:calc(120px + env(safe-area-inset-bottom))}.gt-sheet.gt-sheet .gtg .character-choice{left:50%;right:auto;transform:translateX(-50%);bottom:calc(228px + env(safe-area-inset-bottom))}.gt-sheet.gt-sheet .gtg #toast{bottom:calc(232px + env(safe-area-inset-bottom))}}' +
     '@media(max-width:600px){.gt-sheet.gt-sheet .gtg .chat{inset:0;height:100%;max-height:none;border-radius:0;border:0;padding-bottom:env(safe-area-inset-bottom)}.gt-sheet.gt-sheet .gtg .character-nav{left:16px;right:16px;transform:none;width:auto;max-width:none;gap:2px;padding:10px 8px;bottom:calc(98px + env(safe-area-inset-bottom))}.gt-sheet.gt-sheet .gtg .character-nav button{flex:1 1 0;width:auto;min-width:0}.gt-sheet.gt-sheet .gtg .portrait-ring{width:44px;height:46px;max-width:100%;margin-left:auto;margin-right:auto}.gt-sheet.gt-sheet .gtg .character-choice{left:16px;right:16px;width:auto;bottom:calc(204px + env(safe-area-inset-bottom))}.gt-sheet.gt-sheet .gtg .is-playing .character-nav{bottom:calc(16px + env(safe-area-inset-bottom))}}' +
@@ -72,6 +75,16 @@
     return !!c;
   }
 
+  /* the chat's x reads "Back to game" while the sheet is open */
+  var closeHTML = null;
+  function backLabel(on) {
+    var b = node && node.querySelector('#chat-close'); if (!b) return;
+    if (on && closeHTML === null) {
+      closeHTML = b.innerHTML; b.setAttribute('aria-label', 'Back to game');
+      b.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 9h-11M8 4.5L3.5 9 8 13.5"/></svg><span>Back to game</span>';
+    } else if (!on && closeHTML !== null) { b.innerHTML = closeHTML; b.setAttribute('aria-label', 'Close chat'); closeHTML = null; }
+  }
+
   function play() { var v = node && node.querySelector('video'); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
 
   /* follow the on-screen keyboard so the question field stays visible */
@@ -100,7 +113,7 @@
     void sheet.offsetWidth;
     sheet.classList.add('is-open'); back.classList.add('is-open');
     setTimeout(function () { if (state === 'open') sheet.classList.add('is-settled'); }, still() ? 0 : 560);
-    play(); fit();
+    play(); fit(); backLabel(true);
     var tip = node.querySelector('#instructions'), x = tip && tip.querySelector('#help-close');
     if (x && !tip.querySelector('.gt-sheet-tip')) { var sp = document.createElement('span'); sp.className = 'gt-sheet-tip'; sp.textContent = 'Pinch to zoom in. '; tip.insertBefore(sp, x); }
     (function wait(n) { if (state !== 'open') return; if (pinchReady()) return; if (n < 300) setTimeout(function () { wait(n + 1); }, 100); })(0);
@@ -125,7 +138,7 @@
       hid.forEach(function (e) { e.inert = false; }); hid = [];
       document.body.setAttribute('style', saved);
       var r = document.documentElement, b = r.style.scrollBehavior; r.style.scrollBehavior = 'auto'; window.scrollTo(0, scrollY); r.style.scrollBehavior = b;
-      state = 'closed'; play();
+      state = 'closed'; play(); backLabel(false);
       var btn = node.querySelector('#enter-game') || opener; if (btn && btn.focus) btn.focus({ preventScroll: true });
     }, still() ? 0 : 560);
   }
